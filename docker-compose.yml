@@ -1,0 +1,53 @@
+services:
+  plc-simulator:
+    build: ./plc_simulator
+    container_name: plc-simulator
+    ports:
+      - "5020:5020"
+    environment:
+      - MODBUS_HOST=0.0.0.0
+      - MODBUS_PORT=5020
+      - LOG_LEVEL=INFO
+    networks:
+      - bridge
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: modbus-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=modbus
+      - POSTGRES_PASSWORD=modbus
+      - POSTGRES_DB=modbus
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - bridge
+    restart: unless-stopped
+
+  bridge:
+    build: ./bridge
+    container_name: modbus-bridge
+    ports:
+      - "8000:8000"
+    environment:
+      - MODBUS_HOST=plc-simulator
+      - MODBUS_PORT=5020
+      - POSTGRES_DSN=postgresql://modbus:modbus@postgres:5432/modbus
+      - POLL_INTERVAL_SECONDS=2.0
+      - LOG_LEVEL=INFO
+    depends_on:
+      - plc-simulator
+      - postgres
+    networks:
+      - bridge
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+
+networks:
+  bridge:
+    driver: bridge

@@ -1,0 +1,6 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.3
+pymodbus==3.7.4
+asyncpg==0.30.0
+pydantic>=2.0,<3.0
+pydantic-settings>=2.0,<3.0
